@@ -12,6 +12,11 @@ const paymentSchema = new mongoose.Schema(
     
 
 
+    groupId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Group",
+      required: true
+    },
     amount: {
       type: Number,
       required: true

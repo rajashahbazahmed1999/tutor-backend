@@ -22,6 +22,14 @@ const scheduleSchema = new mongoose.Schema(
     endTime: {
       type: String,
       required: true
+    },
+
+    date: {
+      type: Date
+    },
+
+    meetLink: {
+      type: String
     }
   },
   { timestamps: true }

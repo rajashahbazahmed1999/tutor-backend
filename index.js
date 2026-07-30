@@ -13,6 +13,7 @@ import scheduleRoutes from "./routes/scheduleRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
 import trialRoutes from "./routes/trialRoutes.js";
 import tutorRoutes from "./routes/tutorRoutes.js";
+import classRoutes from "./routes/classRoutes.js";
 
 // Optional: fix Mongo DNS issues
 dns.setDefaultResultOrder("ipv4first");
@@ -52,6 +53,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/groups", groupRoutes);
 app.use("/api/schedules", scheduleRoutes);
+app.use("/api/classes", classRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/trials", trialRoutes);
 app.use("/api/tutors", tutorRoutes);

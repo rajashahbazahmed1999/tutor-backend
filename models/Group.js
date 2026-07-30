@@ -20,7 +20,12 @@ const groupSchema = new mongoose.Schema(
         ref: "User",
         default: []
       }
-    ]
+    ],
+
+    tutor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Tutor"
+    }
   },
   { timestamps: true }
 );
