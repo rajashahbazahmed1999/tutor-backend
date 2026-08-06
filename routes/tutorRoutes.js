@@ -1,5 +1,7 @@
 import express from "express";
 
+import auth from "../middleware/authMiddleware.js";
+import role from "../middleware/roleMiddleware.js";
 
 import {
   createTutor,
@@ -11,8 +13,9 @@ const router = express.Router();
 
 router.get("/", getTutors);
 
-router.post("/", createTutor);
+// Only admins should be able to create and delete tutors
+router.post("/", auth, role("admin"), createTutor);
 
-router.delete("/:id", deleteTutor);
+router.delete("/:id", auth, role("admin"), deleteTutor);
 
 export default router;
