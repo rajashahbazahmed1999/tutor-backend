@@ -28,7 +28,7 @@ if (!process.env.MONGO_URI) {
 
 /* ================= CORS ================= */
 const allowedOrigins = [
-  "http://localhost:5173",
+  "http://13.140.252.59",
   process.env.CLIENT_URL
 ];
 
