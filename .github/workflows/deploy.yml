@@ -1,3 +1,4 @@
+
 name: Deploy Tutor Backend
 
 on:
@@ -16,6 +17,7 @@ jobs:
 
     steps:
       - name: Deploy backend to VPS
+        id: deploy
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -34,3 +36,34 @@ jobs:
             sleep 3
             curl --fail http://127.0.0.1:5001/
             echo "Backend deployment successful"
+
+      - name: Send deployment failure email
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "FAILED: Tutor Backend Deployment"
+          to: ${{ secrets.ALERT_EMAIL }}
+          from: Tutor Platform Deployment <${{ secrets.SMTP_USERNAME }}>
+          body: |
+            ALERT: Tutor Backend Deployment Failed!
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Commit Message: ${{ github.event.head_commit.message }}
+
+            Workflow: ${{ github.workflow }}
+            Run Number: ${{ github.run_number }}
+
+            Deployment step result: ${{ steps.deploy.outcome }}
+
+            View complete deployment logs:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Please investigate the failed deployment.
+
