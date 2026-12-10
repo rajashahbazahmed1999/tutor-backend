@@ -27,15 +27,31 @@ jobs:
           script: |
             set -e
             export PATH="/root/.nvm/versions/node/v22.23.5/bin:$PATH"
+
             node -v
             npm -v
+
             cd /var/www/tutor-backend
             git pull --ff-only origin master
             npm ci --omit=dev
+
             pm2 restart tutor-backend --update-env
-            sleep 3
-            curl --fail http://127.0.0.1:5001/
-            echo "Backend deployment successful"
+
+            echo "Waiting for backend to become ready..."
+
+            for i in {1..10}; do
+              if curl --fail --silent http://127.0.0.1:5001/; then
+                echo "Backend deployment successful"
+                exit 0
+              fi
+
+              echo "Attempt $i failed. Retrying in 3 seconds..."
+              sleep 3
+            done
+
+            echo "Backend health check failed after 30 seconds"
+            pm2 logs tutor-backend --lines 30 --nostream
+            exit 1
 
       - name: Send deployment failure email
         if: failure()
@@ -66,4 +82,5 @@ jobs:
             ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
             Please investigate the failed deployment.
+
 
