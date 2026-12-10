@@ -47,7 +47,7 @@ jobs:
           username: ${{ secrets.SMTP_USERNAME }}
           password: ${{ secrets.SMTP_PASSWORD }}
           subject: "FAILED: Tutor Backend Deployment"
-          to: rajashahbazahmed715@gmail.com, ahsan@linesquaretech.com
+          to: to: ${{ github.event.pusher.email }}
           from: Tutor Platform Deployment <${{ secrets.SMTP_USERNAME }}>
           body: |
             ALERT: Tutor Backend Deployment Failed!
