@@ -1,0 +1,44 @@
+
+name: Test Backend Deployment Failure
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-deployment:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulate deployment failure
+        run: |
+          echo "Testing backend deployment failure..."
+          echo "This is an intentional test failure."
+          exit 1
+
+      - name: Send failure notification email
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "TEST: Tutor Backend Deployment Failed"
+          to: ${{ secrets.ALERT_EMAIL }}
+          from: Tutor Platform Deployment <${{ secrets.SMTP_USERNAME }}>
+          body: |
+            BACKEND FAILURE TEST
+
+            This is an intentional test failure.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Workflow: ${{ github.workflow }}
+            Run Number: ${{ github.run_number }}
+
+            Email notification system is being tested.
+
+            View logs:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
