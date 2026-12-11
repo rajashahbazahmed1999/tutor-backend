@@ -1,0 +1,45 @@
+
+name: Test Pusher Failure Email
+
+on:
+  push:
+    branches:
+      - master
+
+jobs:
+  test-email:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulate deployment failure
+        run: |
+          echo "Testing failure email notification..."
+          exit 1
+
+      - name: Send email to the person who pushed
+        if: failure() && github.event.pusher.email != null && github.event.pusher.email != ''
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "TEST: Deployment Failure Email"
+          to: "${{ github.event.pusher.email }}"
+          from: Tutor Platform Deployment <${{ secrets.SMTP_USERNAME }}>
+          body: |
+            This is a TEST failure notification.
+
+            Recipient: ${{ github.event.pusher.email }}
+            Pushed by: ${{ github.event.pusher.name }}
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+
+            View test workflow:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            No actual deployment was performed.
+
